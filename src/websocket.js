@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { __dirname } from '../path.js';
 import WebSocket from 'ws';
+import { watch, existsSync } from "node:fs";
 
 let streamer = ""
 let chatMessage = []
@@ -20,11 +21,13 @@ const wsInfo = new WebSocketServer({ noServer: true })
 
 wsStream.on('connection', async function connection(ws, req) {
 
+	const currentStreamer = streamer
+
 	//create directory
-	await fs.mkdir(path.resolve(__dirname, "public", streamer))
+	await fs.mkdir(path.resolve(__dirname, "public", currentStreamer))
 
 	//create ffmpeg for above dir
-	const ffmpegObject = spawnFfmpeg(streamer);
+	const ffmpegObject = spawnFfmpeg(currentStreamer);
 
 	//on receiving blobs
 	ws.on('message', function message(data) {
@@ -74,28 +77,36 @@ wsStream.on('connection', async function connection(ws, req) {
 			}
 		})
 		//delete stream folder
-		await fs.rm(path.resolve(__dirname, "public", streamer), { recursive: true, force: true })
+		await fs.rm(path.resolve(__dirname, "public", currentStreamer), { recursive: true, force: true })
 		//reset streamer
-		streamer = ""
+		if (streamer === currentStreamer) {
+			streamer = "";
+		}
 		console.log("streamer reset")
 		//notify stream closed
 		sendCurrentState()
 
 	};
 
-	ws.on('close', handleStreamCleanup);
-	ws.on('error', handleStreamCleanup);
+	ws.on('close', (code, reason) => {
+		console.log("[Stream] ws closed : ", code, reason)
+		handleStreamCleanup()
+	});
+	ws.on('error', (error) => {
+		console.log("[Stream] ws error : ", error)
+		handleStreamCleanup()
+	});
 
 	const playlistPath = path.resolve(
 		__dirname,
 		"public",
-		streamer,
-		streamer + ".m3u8"
+		currentStreamer,
+		currentStreamer + ".m3u8"
 	);
 
-	let watcher = fs.watch(playlistPath, (eventType, filename) => {
-		if (filename === (streamer + '.m3u8')) {
-			if (fs.existsSync(playlistPath)) {
+	let watcher = watch(playlistPath, (eventType, filename) => {
+		if (filename === (currentStreamer + '.m3u8')) {
+			if (existsSync(playlistPath)) {
 				watcher.close();
 				sendCurrentState();
 			}
