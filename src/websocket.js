@@ -6,6 +6,7 @@ import fs from "node:fs/promises"
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { __dirname } from '../path.js';
+import WebSocket from 'ws';
 
 let streamer = ""
 let chatMessage = []
