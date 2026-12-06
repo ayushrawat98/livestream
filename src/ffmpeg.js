@@ -40,8 +40,9 @@ export function spawnFfmpeg(livestreamId) {
 		'-keyint_min', '30',
 		'-f', 'hls',
 		'-hls_time', '1',
-		'-hls_list_size', '0',
-
+		'-hls_list_size', '50',
+		'-hls_flags', 'delete_segments+independent_segments+temp_file',
+		'-hls_delete_threshold', '5',
 		
 		'-hls_segment_type', 'mpegts',
 		'public/' + livestreamId + '/' + livestreamId +'.m3u8'
