@@ -211,6 +211,12 @@ server.on('upgrade', function upgrade(request, socket, head) {
 		streamer = randomUUID()
 		console.log("[wsStream] streamer id : ", streamer)
 
+		console.log('[UPGRADE]', {
+			url: request.url,
+			remoteAddress: request.socket.remoteAddress,
+			userAgent: request.headers['user-agent']
+		});
+
 		wsStream.handleUpgrade(request, socket, head, function done(ws) {
 			wsStream.emit('connection', ws, request);
 		});
@@ -258,3 +264,14 @@ function sendCurrentState() {
 	});
 }
 
+server.on('close', () => {
+    console.log('[SERVER] HTTP server closed');
+});
+
+process.on('SIGTERM', () => {
+    console.log('[PROCESS] SIGTERM');
+});
+
+process.on('SIGINT', () => {
+    console.log('[PROCESS] SIGINT');
+});
