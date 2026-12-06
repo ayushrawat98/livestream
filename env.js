@@ -4,7 +4,7 @@ configDotenv()
 
 export const configuration = {
 	ENV : process.env.ENV || "PROD",
-	PORT : process.env.PORT || 3300,
+	PORT : process.env.PORT || 80,
 	FFMPEG : process.env.FFMPEG || "ffmpeg",
 	WS_PORT : process.env.WS_PORT || 3400
 }
