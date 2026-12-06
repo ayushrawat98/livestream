@@ -26,16 +26,18 @@ wsStream.on('connection', async function connection(ws, req) {
 	//create ffmpeg for above dir
 	const ffmpegObject = spawnFfmpeg(streamer);
 
-	let count = 0
-
 	//on receiving blobs
 	ws.on('message', function message(data) {
 		if (ffmpegObject.exitCode === null && ffmpegObject.stdin.writable && !ffmpegObject.stdin.destroyed) {
-			ffmpegObject.stdin.write(Buffer.from(data));
-			++count
-			if (count == 10) {
-				sendCurrentState()
+			const chunk = Buffer.from(data);
+			//handle backpressure
+			if (!ffmpegObject.stdin.write(chunk)) {
+				ws.pause();
+				ffmpegObject.stdin.once('drain', () => {
+					ws.resume();
+				});
 			}
+			// ffmpegObject.stdin.write(Buffer.from(data));
 		}
 	});
 
