@@ -104,12 +104,27 @@ wsStream.on('connection', async function connection(ws, req) {
 		currentStreamer + ".m3u8"
 	);
 
-	let watcher = watch(playlistPath, (eventType, filename) => {
-		if (filename === (currentStreamer + '.m3u8')) {
-			if (existsSync(playlistPath)) {
-				watcher.close();
-				sendCurrentState();
-			}
+	// let watcher = watch(playlistPath, (eventType, filename) => {
+	// 	if (filename === (currentStreamer + '.m3u8')) {
+	// 		if (existsSync(playlistPath)) {
+	// 			watcher.close();
+	// 			sendCurrentState();
+	// 		}
+	// 	}
+	// });
+
+	const streamDir = path.resolve(
+		__dirname,
+		"public",
+		currentStreamer
+	);
+	const playlistName = currentStreamer + ".m3u8";
+	const watcher = watch(streamDir, (eventType, filename) => {
+		if (filename?.toString() === playlistName) {
+			console.log("[Stream] Playlist created");
+
+			watcher.close();
+			sendCurrentState();
 		}
 	});
 
