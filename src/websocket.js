@@ -140,7 +140,8 @@ wsStream.on('connection', async function connection(ws, req) {
 
 wsChat.on('connection', function connection(ws, req) {
 	//on connecting send all previous messages
-	ws.send(JSON.stringify(chatMessage))
+	let temp = chatMessage.map(message => {message.online = wsChat.clients.size; return message})
+	ws.send(JSON.stringify(temp))
 	//on receiving new message
 	ws.on('message', function message(data, isBinary) {
 		//block if data is not string
@@ -152,7 +153,8 @@ wsChat.on('connection', function connection(ws, req) {
 			return;
 		}
 		const newMessage = {
-			m: comingMessage
+			m: comingMessage,
+			online : wsChat.clients.size
 		}
 		//push into chatMessage
 		chatMessage.push(newMessage)
