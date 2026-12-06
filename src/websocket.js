@@ -90,6 +90,13 @@ wsStream.on('connection', async function connection(ws, req) {
 
 	ws.on('close', (code, reason) => {
 		console.log("[Stream] ws closed : ", code, reason)
+		console.log('[Stream] CLOSED:', {
+        code,
+        reason: reason.toString(),
+        streamer: currentStreamer,
+        ffmpegExitCode: ffmpegObject.exitCode,
+        ffmpegKilled: ffmpegObject.killed
+    });
 		handleStreamCleanup()
 	});
 	ws.on('error', (error) => {
