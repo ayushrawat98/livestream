@@ -91,12 +91,12 @@ wsStream.on('connection', async function connection(ws, req) {
 	ws.on('close', (code, reason) => {
 		console.log("[Stream] ws closed : ", code, reason)
 		console.log('[Stream] CLOSED:', {
-        code,
-        reason: reason.toString(),
-        streamer: currentStreamer,
-        ffmpegExitCode: ffmpegObject.exitCode,
-        ffmpegKilled: ffmpegObject.killed
-    });
+			code,
+			reason: reason.toString(),
+			streamer: currentStreamer,
+			ffmpegExitCode: ffmpegObject.exitCode,
+			ffmpegKilled: ffmpegObject.killed
+		});
 		handleStreamCleanup()
 	});
 	ws.on('error', (error) => {
@@ -139,9 +139,18 @@ wsStream.on('connection', async function connection(ws, req) {
 
 
 wsChat.on('connection', function connection(ws, req) {
+	const broadcastOnline = () => {
+		const online = wsChat.clients.size;
+
+		wsChat.clients.forEach((client) => {
+			if (client.readyState === WebSocket.OPEN) {
+				client.send(JSON.stringify({ online : online }));
+			}
+		});
+	};
+	broadcastOnline()
 	//on connecting send all previous messages
-	let temp = chatMessage.map(message => {message.online = wsChat.clients.size; return message})
-	ws.send(JSON.stringify(temp))
+	ws.send(JSON.stringify(chatMessage))
 	//on receiving new message
 	ws.on('message', function message(data, isBinary) {
 		//block if data is not string
@@ -153,8 +162,7 @@ wsChat.on('connection', function connection(ws, req) {
 			return;
 		}
 		const newMessage = {
-			m: comingMessage,
-			online : wsChat.clients.size
+			m: comingMessage
 		}
 		//push into chatMessage
 		chatMessage.push(newMessage)
@@ -175,6 +183,7 @@ wsChat.on('connection', function connection(ws, req) {
 	});
 
 	ws.on('close', () => {
+		broadcastOnline()
 		console.log(`[Chat] User left room`);
 	});
 
@@ -267,13 +276,13 @@ function sendCurrentState() {
 }
 
 server.on('close', () => {
-    console.log('[SERVER] HTTP server closed');
+	console.log('[SERVER] HTTP server closed');
 });
 
 process.on('SIGTERM', () => {
-    console.log('[PROCESS] SIGTERM');
+	console.log('[PROCESS] SIGTERM');
 });
 
 process.on('SIGINT', () => {
-    console.log('[PROCESS] SIGINT');
+	console.log('[PROCESS] SIGINT');
 });
