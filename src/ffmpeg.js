@@ -7,44 +7,48 @@ import fs from 'node:fs';
 export function spawnFfmpeg(livestreamId) {
 
 	const ffmpeg = spawn(configuration.FFMPEG, [
-		'-probesize', '32',
-		'-analyzeduration', '0',
-		'-fflags', '+nobuffer+flush_packets',
+		 '-hide_banner',
+    '-loglevel', 'warning',
 
-		'-i', 'pipe:0',
-		'-threads', '1',
-		'-c:v', 'libx264',
-		'-preset', 'ultrafast',
-		'-tune', 'zerolatency',
-		'-forced-idr', '1',
-		'-sc_threshold', '0',
-		'-profile:v', 'baseline',
-		'-level', '3.0',
-		'-pix_fmt', 'yuv420p',
+    '-probesize', '5000000',
+    '-analyzeduration', '1000000',
 
-		'-vsync', 'passthrough',
+    '-i', 'pipe:0',
 
-		// ==========================================
-		// KARAOKE AUDIO ENCODING TUNING
-		// ==========================================
-		'-c:a', 'aac',
-		'-b:a', '320k',                  // High-fidelity audio bitrate allocation
-		'-ac', '2',                      // Maintain explicit stereo processing (2 channels)
-		'-ar', '48000',                  // Lock sample rate to match the 48kHz frontend input
+    // Video encoding
+    '-c:v', 'libx264',
+    '-preset', 'ultrafast',
+    '-tune', 'zerolatency',
+    '-threads', '2',
 
-		// Smoothly manages micro-gaps in the 300ms chunks without introducing metallic artifacts
-		'-af', 'aresample=async=1000:min_hard_comp=0.010000:first_pts=0',
-		// ==========================================
+    '-profile:v', 'baseline',
+    '-level', '3.0',
+    '-pix_fmt', 'yuv420p',
 
-		'-g', '30',
-		'-keyint_min', '30',
-		'-f', 'hls',
-		'-hls_time', '1',
-		'-hls_list_size', '50',
-		'-hls_flags', 'delete_segments+independent_segments+temp_file',
-		'-hls_delete_threshold', '5',
-		
-		'-hls_segment_type', 'mpegts',
+    '-r', '30',
+    '-g', '60',
+    '-keyint_min', '60',
+    '-sc_threshold', '0',
+
+    // Audio encoding
+    '-c:a', 'aac',
+    '-b:a', '192k',
+    '-ac', '2',
+    '-ar', '48000',
+
+    '-af', 'aresample=async=1000:first_pts=0',
+
+    // HLS output
+    '-f', 'hls',
+    '-hls_time', '2',
+    '-hls_list_size', '10',
+    '-hls_delete_threshold', '5',
+
+    '-hls_segment_type', 'mpegts',
+
+    '-hls_flags',
+    'delete_segments+independent_segments+temp_file',
+
 		'public/' + livestreamId + '/' + livestreamId +'.m3u8'
 	]);
 
