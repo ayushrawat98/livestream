@@ -158,7 +158,7 @@ wsChat.on('connection', function connection(ws, req) {
 			return
 		}
 		// ({id : this.userid(), color : this.usercolor(), message : message})
-		const comingMessage = JSON.parse(data)
+		const comingMessage = JSON.parse(data.toString())
 		// console.log(comingMessage)
 		if (!comingMessage?.message?.trim()) {
 			return;
