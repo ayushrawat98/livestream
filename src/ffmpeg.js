@@ -11,8 +11,8 @@ export function spawnFfmpeg(livestreamId) {
     '-loglevel', 'error',
 
     '-fflags', '+genpts+discardcorrupt',
-    '-analyzeduration', '1000000',
-    '-probesize', '1000000',
+    '-analyzeduration', '500000',
+    '-probesize', '500000',
 
     '-i', 'pipe:0',
 
@@ -23,7 +23,7 @@ export function spawnFfmpeg(livestreamId) {
     '-c:v', 'libx264',
     '-preset', 'ultrafast',
     '-tune', 'zerolatency',
-    '-threads', '2',
+    '-threads', '1',
 
     '-pix_fmt', 'yuv420p',
     '-profile:v', 'baseline',
@@ -35,15 +35,15 @@ export function spawnFfmpeg(livestreamId) {
 
     // Audio encoding
     '-c:a', 'aac',
-    '-b:a', '128k',
+    '-b:a', '192k',
     '-ac', '2',
-    '-ar', '44100',
+    '-ar', '48000',
 
     // HLS output
     '-f', 'hls',
     '-hls_time', '2',
-    '-hls_list_size', '6',
-    '-hls_delete_threshold', '3',
+    '-hls_list_size', '10',
+    '-hls_delete_threshold', '5',
 
     '-hls_segment_type', 'mpegts',
 

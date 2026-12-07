@@ -7,10 +7,14 @@ import { streamers } from './storage.js';
 import { __dirname } from '../path.js';
 import { configuration } from '../env.js';
 import cors  from "cors"
+import compression from 'compression';
 
 const app = express()
 
 app.use(cors())
+
+app.use(compression())
+
 // if(configuration.ENV == "DEV"){
 	//serve HLS static files
 	app.use('/public', express.static(path.resolve(__dirname, "public"), {maxAge : 0}));

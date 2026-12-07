@@ -15,7 +15,7 @@ let chatMessage = []
 const server = createServer();
 // 1. Initialize two independent WebSocket servers (no independent port mapping)
 const wsStream = new WebSocketServer({ noServer: true });
-const wsChat = new WebSocketServer({ noServer: true, maxPayload: 256 });
+const wsChat = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 });
 const wsInfo = new WebSocketServer({ noServer: true })
 
 
@@ -157,24 +157,24 @@ wsChat.on('connection', function connection(ws, req) {
 		if (isBinary) {
 			return
 		}
-		const comingMessage = data.toString().trim()
-		if (!comingMessage) {
+		// ({id : this.userid(), color : this.usercolor(), message : message})
+		const comingMessage = JSON.parse(data)
+		// console.log(comingMessage)
+		if (!comingMessage?.message?.trim()) {
 			return;
 		}
-		const newMessage = {
-			m: comingMessage
-		}
+		
 		//push into chatMessage
-		chatMessage.push(newMessage)
+		chatMessage.push(comingMessage)
 		//keep only 100 messages
-		if (chatMessage.length > 20) {
-			chatMessage = chatMessage.slice(-20)
+		if (chatMessage.length > 80) {
+			chatMessage = chatMessage.slice(-80)
 		}
 		// Broadcast incoming text/messages to everyone else in this chat room
 		wsChat.clients.forEach(function each(client) {
 			if (client.readyState === WebSocket.OPEN) {
 				try {
-					client.send(JSON.stringify(newMessage));
+					client.send(JSON.stringify(comingMessage));
 				} catch (err) {
 					console.log(err)
 				}
@@ -274,6 +274,24 @@ function sendCurrentState() {
 		}
 	});
 }
+
+const allServers = [ wsChat, wsInfo]
+for(const wss of allServers){
+	wss.on("connection", (ws) => {
+		ws.isAlive = true
+		ws.on("pong", () => ws.isAlive = true)
+	})
+}
+
+setInterval(() => {
+	for(const wss of allServers) {
+		wss.clients.forEach((ws) => {
+			if(!ws.isAlive) return ws.terminate()
+			ws.isAlive = false
+			ws.ping()
+		})
+	}
+}, 10000)
 
 server.on('close', () => {
 	console.log('[SERVER] HTTP server closed');
